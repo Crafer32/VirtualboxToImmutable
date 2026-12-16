@@ -1,0 +1,55 @@
+# Flatpak of VirtualBox with Cyberus' KVM backend.
+# Repackages the binaries built by build.sh (same files as the AppImage) on the freedesktop runtime.
+app-id: io.github.cyberus_technology.VirtualBoxKVM
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: virtualbox-kvm
+finish-args:
+  - --device=kvm          # the hypervisor (Flatpak >= 1.15.11); use --device=all on older Flatpak
+  - --device=dri
+  - --share=ipc
+  - --share=network
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --filesystem=home     # VMs live in ~/VirtualBox VMs; ISOs anywhere in home
+  - --env=QT_PLUGIN_PATH=/app/lib/virtualbox/plugins
+modules:
+  - name: virtualbox-kvm
+    buildsystem: simple
+    sources:
+      - type: dir
+        path: ../AppDir
+        dest: appdir
+    build-commands:
+      - mkdir -p /app/lib /app/bin
+      - cp -a appdir/usr/lib/virtualbox /app/lib/
+      - cp -a appdir/usr/lib/deps /app/lib/vbox-deps
+      # libs the runtime already provides better (GL, X, fonts) are not in deps; glibc comes from the runtime
+      - |
+        cat > /app/bin/virtualbox-kvm <<'RUN'
+        #!/bin/sh
+        VB=/app/lib/virtualbox
+        export LD_LIBRARY_PATH="$VB:/app/lib/vbox-deps"
+        export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb;wayland}"
+        [ -w /dev/kvm ] || echo "VirtualBox-KVM: no access to /dev/kvm (kvm group, and Flatpak >= 1.15.11 for --device=kvm)" >&2
+        case "${1:-}" in
+          VBoxManage|VBoxHeadless|VirtualBoxVM|vboximg-mount) exe=$1; shift; exec "$VB/$exe" "$@" ;;
+        esac
+        exec "$VB/VirtualBox" "$@"
+        RUN
+      - chmod +x /app/bin/virtualbox-kvm
+      - install -Dm644 appdir/virtualbox-kvm.png /app/share/icons/hicolor/128x128/apps/io.github.cyberus_technology.VirtualBoxKVM.png
+      - |
+        cat > io.github.cyberus_technology.VirtualBoxKVM.desktop <<'DESK'
+        [Desktop Entry]
+        Type=Application
+        Name=VirtualBox (KVM)
+        GenericName=Virtual Machine Manager
+        Comment=VirtualBox using the Linux KVM hypervisor, no kernel modules
+        Exec=virtualbox-kvm %U
+        Icon=io.github.cyberus_technology.VirtualBoxKVM
+        Categories=Emulator;System;
+        DESK
+      - install -Dm644 io.github.cyberus_technology.VirtualBoxKVM.desktop -t /app/share/applications

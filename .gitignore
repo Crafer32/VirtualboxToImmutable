@@ -1,0 +1,8 @@
+work/
+AppDir/
+out/
+flatpak/build-dir/
+flatpak/repo/
+flatpak/.flatpak-builder/
+test/*.iso
+appimagetool-x86_64.AppImage
