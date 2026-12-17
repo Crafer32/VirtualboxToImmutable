@@ -10,7 +10,8 @@ Tested on the build server (Ryzen, kernel 6.12):
 - ✅ **AppImage** in a clean Devuan excalibur container: the manager window opens, and an Alpine
   ISO boots to the login prompt both headless and in a VM window. The VM log shows `Provider = "KVM"`.
 - ✅ **Flatpak** (Flatpak 1.16.6, freedesktop 25.08 runtime): the same Alpine boot in a VM window.
-- ❌ Not tested on a real desktop, or with Windows guests, 3D, shared folders or Guest Additions.
+- ✅ **AppImage** on the author's Devuan desktop (17-12-2026): runs well in a first try.
+- ❌ Not tested with Windows guests, 3D, shared folders or Guest Additions.
 
 ## Limits
 
