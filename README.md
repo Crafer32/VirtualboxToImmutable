@@ -2,16 +2,11 @@
 
 VirtualBox 7.2 with [Cyberus Technology's KVM backend](https://github.com/cyberus-technology/virtualbox-kvm).
 It runs on the kernel's KVM, so no VirtualBox kernel modules are needed.
+On Arch, use the original package in the AUR (`virtualbox-kvm`); this repo packages it for other distros.
 
 Download the files from the [latest release](https://github.com/Crafer32/VirtualboxToImmutable/releases/latest).
 
 ## Install
-
-### AUR (Arch)
-
-```sh
-yay -S virtualbox-kvm
-```
 
 ### AppImage (any distro, including immutable ones)
 
