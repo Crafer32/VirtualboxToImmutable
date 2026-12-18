@@ -8,4 +8,3 @@ test/*.iso
 appimagetool-x86_64.AppImage
 test/snap-vm/
 snap/root/
-sysext/root/
